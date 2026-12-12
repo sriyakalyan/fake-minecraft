@@ -1,0 +1,444 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+.icon-btn:disabled { opacity: 0.4; cursor: default; background: #2a2a4a; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.anim-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.canvas-area {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* While the code has an error, the canvas still shows the last drawing that
+   worked, dimmed because it doesn't match the code. */
+.canvas.stale { opacity: 0.35; }
+
+/* The error in the user's code, along the bottom of the animation area. */
+.error-banner {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  max-height: 40%;
+  overflow: auto;
+  padding: 10px 14px;
+  background: #3a1420;
+  color: #ffc9c9;
+  border: 1px solid #a04050;
+  border-radius: 4px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* The drawing menu, restart button, and sliders, in a bar below the canvas. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-top: 1px solid #3a3a5e;
+}
+.drawing-select {
+  max-width: 180px;
+  padding: 4px 6px;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+/* Grouped so that, in a narrow window, the sliders wrap onto a row together. */
+.sliders {
+  flex: 1;
+  min-width: min(420px, 100%);
+  display: flex;
+  gap: 24px;
+}
+.slider {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.slider input {
+  flex: 1;
+  min-width: 0;
+  accent-color: #8a8aca;
+  cursor: pointer;
+}
+/* Wide enough for any value, so the slider doesn't resize as it moves. */
+.slider-value {
+  width: 5ch;
+  text-align: right;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* The button that shows the animation area in full screen, or leaves it. */
+.fullscreen-toggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+}
+
+/* In full screen, the canvas fills the whole screen, and the world shows more
+   of itself across rather than stretching. */
+.canvas-area:fullscreen .canvas {
+  width: 100cqw;
+  height: 100cqh;
+}
+
+/* ── The game's help and inventory screens ───────────────────────────────── */
+
+/* A small reminder of the help key, beside the full-screen button. */
+.help-hint {
+  position: absolute;
+  top: 16px;
+  right: 56px;
+  z-index: 10;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(10, 10, 20, 0.55);
+  color: #fff;
+  font-size: 12px;
+  pointer-events: none;
+}
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 4px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 4px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  text-align: center;
+}
+
+/* A screen covers the canvas and dims the world behind it. */
+.game-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 5, 15, 0.55);
+  overflow: auto;
+}
+.game-panel {
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  padding: 16px 20px;
+  border: 2px solid #4a4a7e;
+  border-radius: 10px;
+  background: #23233d;
+  color: #e8e0c8;
+  user-select: none;
+}
+.game-panel h2 { font-size: 17px; margin-bottom: 10px; }
+.game-panel h3 { font-size: 14px; margin: 14px 0 6px; }
+.game-panel ul { padding-left: 18px; }
+.game-panel li { margin: 3px 0; }
+.help-panel { max-width: 560px; line-height: 1.4; }
+.help-panel table { border-collapse: collapse; }
+.help-panel td { padding: 2px 0; }
+.help-panel td.keys {
+  padding-right: 14px;
+  white-space: nowrap;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  color: #fff;
+}
+.screen-hint { margin-top: 12px; font-size: 12px; opacity: 0.7; }
+
+/* Slots hold an item's picture, with how many there are in the corner. */
+.slot {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 5px;
+  border: 2px solid #15152a;
+  border-radius: 4px;
+  background: #3a3a5a;
+  cursor: pointer;
+}
+.slot:hover { background: #4d4d72; }
+.slot.small { width: 30px; height: 30px; padding: 3px; cursor: default; }
+.item {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+.count {
+  position: absolute;
+  right: -4px;
+  bottom: -5px;
+  color: #fff;
+  font: bold 13px ui-monospace, "SF Mono", Menlo, monospace;
+  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+}
+.crafting {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.craft-grid, .recipe-grid { display: grid; gap: 3px; }
+.arrow { font-size: 22px; opacity: 0.8; }
+.bag {
+  display: grid;
+  grid-template-columns: repeat(9, auto);
+  gap: 3px;
+}
+.hotbar-row { margin-top: 10px; }
+/* The stack on the mouse pointer. */
+.held {
+  position: fixed;
+  z-index: 30;
+  width: 34px;
+  height: 34px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.recipes { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+.recipe { display: flex; align-items: center; gap: 8px; }
+.recipe .arrow { font-size: 16px; }
+
+/* How much of a tool is left, under its picture. */
+.wear {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: -3px;
+  height: 4px;
+  background: #000;
+}
+.wear-left { height: 100%; }
+
+/* A furnace: what it smelts above its fuel, with the flame between them, then
+   its progress and what it has made. */
+.furnace {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.furnace-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.flame {
+  position: relative;
+  width: 14px;
+  height: 18px;
+  background: #3a2a1d;
+  border-radius: 7px 7px 3px 3px;
+  overflow: hidden;
+}
+.flame-left {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(#ffd23f, #ff6a1f);
+}
+.progress {
+  width: 60px;
+  height: 10px;
+  border-radius: 5px;
+  background: #15152a;
+  overflow: hidden;
+}
+.progress-done { height: 100%; background: #e8e0c8; }
+
+/* An endless world fills the whole animation area, so that showing the area
+   wider (by hiding the code) shows more of the world. */
+.canvas-area.wide .canvas {
+  width: 100cqw;
+  height: 100cqh;
+}
+
+/* What the inventory slot under the mouse holds. */
+.tooltip {
+  position: fixed;
+  z-index: 30;
+  padding: 4px 8px;
+  border: 1px solid #6a6aa0;
+  border-radius: 5px;
+  background: rgba(15, 15, 35, 0.95);
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
